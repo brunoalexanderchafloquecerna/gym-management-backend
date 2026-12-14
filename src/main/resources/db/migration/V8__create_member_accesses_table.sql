@@ -1,6 +1,6 @@
 CREATE TABLE member_accesses (
     id                  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    member_id           BIGINT NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+    member_id           UUID NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
     status              VARCHAR(10),
     rejection_reason    TEXT,
     recorded_by         UUID REFERENCES users(id) ON DELETE SET NULL,

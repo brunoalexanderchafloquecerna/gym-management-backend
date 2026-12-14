@@ -8,7 +8,7 @@ CREATE TABLE users (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT pk_members PRIMARY KEY (id),
+    CONSTRAINT pk_users PRIMARY KEY (id)
 );
 
 CREATE TABLE roles (
@@ -22,7 +22,7 @@ CREATE TABLE user_roles (
     role_id       BIGINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
     assigned_at   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT pk_user_role PRIMARY KEY (user_id, role_id)
+    CONSTRAINT pk_user_roles PRIMARY KEY (user_id, role_id)
 );
 
 CREATE INDEX idx_user_roles_role ON user_roles (role_id);
@@ -37,7 +37,7 @@ CREATE TABLE role_permissions (
     role_id       BIGINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
     permission_id BIGINT NOT NULL REFERENCES permissions(id) ON DELETE CASCADE,
 
-    CONSTRAINT pk_role_permission PRIMARY KEY (role_id, permission_id)
+    CONSTRAINT pk_role_permissions PRIMARY KEY (role_id, permission_id)
 );
 
 CREATE INDEX idx_role_permissions_permission ON role_permissions (permission_id);
@@ -54,4 +54,4 @@ CREATE TABLE sessions (
     CONSTRAINT chk_sessions_refresh_token_expiration CHECK (refresh_token_expires_at > created_at)
 );
 
-CREATE INDEX idx_sessions_user_refresh_token_expiration ON identity_sessions (user_id, refresh_token_expires_at) WHERE revoked_at IS NULL;
+CREATE INDEX idx_sessions_user_refresh_token_expiration ON sessions (user_id, refresh_token_expires_at) WHERE revoked_at IS NULL;

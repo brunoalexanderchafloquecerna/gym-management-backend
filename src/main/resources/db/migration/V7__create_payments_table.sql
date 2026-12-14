@@ -1,7 +1,7 @@
 CREATE TABLE payments (
-    id                  UUID GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id                  UUID NOT NULL DEFAULT gen_random_uuid(),
     membership_id       BIGINT NOT NULL,
-    idempotency_key     UUID
+    idempotency_key     UUID,
     amount              NUMERIC(10,2) NOT NULL CHECK (amount > 0),
     currency            VARCHAR(3) NOT NULL CHECK (currency ~ '^[A-Z]{3}$') DEFAULT 'PEN',
     payment_method      VARCHAR(15) NOT NULL
@@ -20,6 +20,7 @@ CREATE TABLE payments (
     created_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
+    CONSTRAINT pk_payments PRIMARY KEY (id),
     CONSTRAINT fk_payments_memberships FOREIGN KEY (membership_id) REFERENCES memberships(id) ON DELETE RESTRICT,
 
     CONSTRAINT chk_payments_lifecycle CHECK (
@@ -28,5 +29,5 @@ CREATE TABLE payments (
 );
 
 CREATE INDEX idx_payments_membership_id ON payments (membership_id);
-CREATE INDEX idx_payments_status_created ON membership_payments (status, created_at DESC);
+CREATE INDEX idx_payments_status_created ON payments (status, created_at DESC);
 CREATE UNIQUE INDEX uq_payments_membership_idempotency_key ON payments (membership_id, idempotency_key);
