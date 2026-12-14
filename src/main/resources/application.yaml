@@ -1,3 +1,46 @@
 spring:
   application:
     name: gym-management-backend
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, modulith
+
+app:
+  dashboard:
+    first-items: ${APP_DASHBOARD_FIRST_ITEMS:5}
+  currency:
+    default-currency: ${APP_DEFAULT_CURRENCY:PEN}
+
+identity:
+  security:
+    access-token-lifetime: PT15M
+    refresh-token-lifetime: P7D
+    jwt-issuer: gym-management
+    jwt-secret: ${IDENTITY_JWT_SECRET}
+    refresh-cookie-name: GYM_REFRESH_TOKEN
+    refresh-cookie-secure: true
+    refresh-cookie-same-site: Strict
+    allowed-origins: [ ]
+    password-regex: '^.{6,128}$'
+
+springdoc:
+  override-with-generic-response: true
+
+scheduler:
+  membership:
+    expiration:
+      cron: 0 30 0 * * ?
+    activation:
+      cron: 0 0 1 * * ?

@@ -1,0 +1,8 @@
+spring:
+  flyway:
+    enabled: true
+
+identity:
+  security:
+    jwt-secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    refresh-cookie-secure: false
