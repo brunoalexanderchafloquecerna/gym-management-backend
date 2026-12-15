@@ -4,7 +4,7 @@ CREATE TABLE users (
     username        VARCHAR(20) NOT NULL UNIQUE,
     email           VARCHAR(100) NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,
-    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    active          BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
