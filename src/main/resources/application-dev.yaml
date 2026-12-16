@@ -20,11 +20,13 @@ spring:
 
 identity:
   security:
-    jwt-secret: ${IDENTITY_JWT_SECRET:bG9jYWwtZGV2LW9ubHktc2VjcmV0LWtleS1jaGFuZ2UtbWU=}
+    jwt-secret: ${IDENTITY_JWT_SECRET:QXLPR/DBMlYWpfpIP8pYXFBd5s3Z/vgeMw6pqBbx3zmIArbPkcMmsAhCPDbqgQOE+BtlauTb6W5IltXgAcuWz6cVnCYUpcUy/Y1pL4n6eLUZVFzG50S7dDxi2fjrlFyxQLliXyiKeI3sZjlKcnLkDM0B6Q/IaHxhcM2MifYFEq0=}
     refresh-cookie-secure: false
     allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
   bootstrap-admin:
-    email: ${IDENTITY_BOOTSTRAP_ADMIN_EMAIL:admin@test.com}
+    name: ${IDENTITY_BOOTSTRAP_ADMIN_NAME:Bruno Alexander Chafloque Cerna}
+    username: ${IDENTITY_BOOTSTRAP_ADMIN_USERNAME:brunochafloque}
+    email: ${IDENTITY_BOOTSTRAP_ADMIN_EMAIL:bruno.chafloque@outlook.com}
     password: ${IDENTITY_BOOTSTRAP_ADMIN_PASSWORD:password}
 
 logging:

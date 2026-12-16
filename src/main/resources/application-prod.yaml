@@ -19,6 +19,8 @@ identity:
     allowed-origins: ${FRONTEND_ORIGINS}
     refresh-cookie-same-site: ${REFRESH_COOKIE_SAME_SITE:Strict}
   bootstrap-admin:
+    name: ${IDENTITY_BOOTSTRAP_ADMIN_NAME}
+    username: ${IDENTITY_BOOTSTRAP_ADMIN_USERNAME}
     email: ${IDENTITY_BOOTSTRAP_ADMIN_EMAIL}
     password: ${IDENTITY_BOOTSTRAP_ADMIN_PASSWORD}
 

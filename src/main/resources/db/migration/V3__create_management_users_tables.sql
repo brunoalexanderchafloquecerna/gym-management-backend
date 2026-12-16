@@ -1,7 +1,7 @@
 CREATE TABLE users (
     id              UUID NOT NULL DEFAULT gen_random_uuid(),
     name            VARCHAR(100) NOT NULL,
-    username        VARCHAR(20) NOT NULL UNIQUE,
+    username        VARCHAR(100) NOT NULL UNIQUE,
     email           VARCHAR(100) NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,
     active          BOOLEAN NOT NULL DEFAULT TRUE,

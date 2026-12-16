@@ -5,6 +5,7 @@ import com.brunochafloque.gym_management_backend.member.application.exception.Me
 import com.brunochafloque.gym_management_backend.member.application.port.in.CreateMemberUseCase;
 import com.brunochafloque.gym_management_backend.member.application.port.out.MemberRepository;
 import com.brunochafloque.gym_management_backend.member.domain.model.Member;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ public class CreateMemberService implements CreateMemberUseCase {
 
   @Override
   @Transactional
+  @PreAuthorize("hasAuthority('users:create')")
   public Member execute(CreateMemberCommand command) {
     Member member = Member.create(command.documentType(), command.documentNumber(),
         command.firstName(), command.lastName(), command.email(), command.phone(),

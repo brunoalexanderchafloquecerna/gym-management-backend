@@ -7,6 +7,7 @@ import com.brunochafloque.gym_management_backend.member.application.port.in.Upda
 import com.brunochafloque.gym_management_backend.member.application.port.out.MemberRepository;
 import com.brunochafloque.gym_management_backend.member.domain.model.Member;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class UpdateMemberService implements UpdateMemberUseCase {
 
   @Override
   @Transactional
+  @PreAuthorize("hasAuthority('users:update')")
   public Member execute(UUID memberId, UpdateMemberCommand command) {
     Member memberFound = memberRepository.findMemberById(memberId)
         .orElseThrow(() -> new MemberNotFoundException(memberId));

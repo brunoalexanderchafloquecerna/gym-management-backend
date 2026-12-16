@@ -5,6 +5,7 @@ import com.brunochafloque.gym_management_backend.member.application.port.in.Find
 import com.brunochafloque.gym_management_backend.member.application.port.out.MemberRepository;
 import com.brunochafloque.gym_management_backend.member.domain.model.Member;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ public class FindMemberByIdService implements FindMemberByIdUseCase {
 
   @Override
   @Transactional(readOnly = true)
+  @PreAuthorize("hasAuthority('users:read')")
   public Member execute(UUID memberId) {
     return memberRepository.findMemberById(memberId)
         .orElseThrow(() -> new MemberNotFoundException(memberId));

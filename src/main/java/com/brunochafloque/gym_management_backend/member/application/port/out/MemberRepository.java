@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface MemberRepository {
 
-  Optional<Member> findMemberById(UUID id);
+  Optional<Member> findMemberById(UUID memberId);
 
   PageResult<Member> findAll(PageQuery pageQuery);
 
@@ -19,5 +19,7 @@ public interface MemberRepository {
 
   boolean existsByDocument(DocumentType documentType, String documentNumber);
 
-  boolean existsActiveMemberById(UUID id);
+  boolean existsActiveMemberById(UUID memberId);
+
+  void deleteMemberById(UUID memberId);
 }

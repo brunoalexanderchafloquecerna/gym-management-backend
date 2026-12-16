@@ -5,6 +5,7 @@ import com.brunochafloque.gym_management_backend.member.application.port.in.Togg
 import com.brunochafloque.gym_management_backend.member.application.port.out.MemberRepository;
 import com.brunochafloque.gym_management_backend.member.domain.model.Member;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ public class ToggleMemberStatusService implements ToggleMemberStatusUseCase {
 
   @Override
   @Transactional
+  @PreAuthorize("hasAuthority('users:update')")
   public Member activate(UUID memberId) {
     Member member = memberRepository.findMemberById(memberId)
         .orElseThrow(() -> new MemberNotFoundException(memberId));
@@ -28,6 +30,7 @@ public class ToggleMemberStatusService implements ToggleMemberStatusUseCase {
 
   @Override
   @Transactional
+  @PreAuthorize("hasAuthority('users:update')")
   public Member deactivate(UUID memberId, String deactivateReason) {
     Member member = memberRepository.findMemberById(memberId)
         .orElseThrow(() -> new MemberNotFoundException(memberId));
