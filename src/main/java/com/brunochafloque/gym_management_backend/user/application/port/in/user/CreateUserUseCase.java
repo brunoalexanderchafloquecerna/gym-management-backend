@@ -6,5 +6,5 @@ import java.util.UUID;
 
 public interface CreateUserUseCase {
 
-  User create(CreateUserCommand command, UUID authenticatedUserId);
+  User create(CreateUserCommand command);
 }

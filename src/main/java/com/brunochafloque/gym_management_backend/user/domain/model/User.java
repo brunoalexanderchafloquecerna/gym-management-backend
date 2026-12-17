@@ -2,12 +2,10 @@ package com.brunochafloque.gym_management_backend.user.domain.model;
 
 import com.brunochafloque.gym_management_backend.user.domain.exception.UserArgumentException;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class User {
 
@@ -19,35 +17,35 @@ public class User {
   private String email;
   private String passwordHash;
   private boolean active;
-  private final Set<Role> roles;
+  private final Set<Long> roleIds;
   private final LocalDateTime createdAt;
   private final LocalDateTime updatedAt;
 
   private User(UUID id, String name, String username, String email, String passwordHash,
-      boolean active, Set<Role> roles, LocalDateTime createdAt, LocalDateTime updatedAt) {
+      boolean active, Set<Long> roleIds, LocalDateTime createdAt, LocalDateTime updatedAt) {
     this.id = id;
     this.name = name;
     this.username = username;
     this.email = email;
     this.passwordHash = passwordHash;
     this.active = active;
-    this.roles = roles != null ? new HashSet<>(roles) : new HashSet<>();
+    this.roleIds = roleIds != null ? new HashSet<>(roleIds) : new HashSet<>();
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
   }
 
   public static User create(String name, String username, String email, String passwordHash,
-      Set<Role> roles) {
+      Set<Long> roleIds) {
     validateInformation(name, username, email);
     validatePasswordHash(passwordHash);
     String validEmail = validateEmail(email);
-    return new User(null, name, username, validEmail, passwordHash, true, roles, null, null);
+    return new User(null, name, username, validEmail, passwordHash, true, roleIds, null, null);
   }
 
   public static User restore(UUID id, String name, String username, String email,
-      String passwordHash, boolean active, Set<Role> roles, LocalDateTime createdAt,
+      String passwordHash, boolean active, Set<Long> roleIds, LocalDateTime createdAt,
       LocalDateTime updatedAt) {
-    return new User(id, name, username, email, passwordHash, active, roles, createdAt, updatedAt);
+    return new User(id, name, username, email, passwordHash, active, roleIds, createdAt, updatedAt);
   }
 
   private static String validateEmail(String email) {
@@ -82,29 +80,19 @@ public class User {
     }
   }
 
-  public void updateInformation(String name, String username, String email, Set<Role> roles) {
+  public void updateInformation(String name, String username, String email) {
     validateInformation(name, username, email);
     String validEmail = validateEmail(email);
     this.name = name;
     this.username = username;
     this.email = validEmail;
-    syncRoles(roles);
   }
 
-  public void syncRoles(Set<Role> newRoles) {
-    this.roles.clear();
-    if (newRoles != null) {
-      this.roles.addAll(newRoles);
+  public void updateRoles(Set<Long> newRoleIds) {
+    this.roleIds.clear();
+    if (newRoleIds != null) {
+      this.roleIds.addAll(newRoleIds);
     }
-  }
-
-  public Set<String> getAllPermissionCodes() {
-    return roles.stream().flatMap(role -> role.getPermissions().stream()).map(Permission::getCode)
-        .collect(Collectors.toUnmodifiableSet());
-  }
-
-  public Set<String> getRoleNames() {
-    return roles.stream().map(Role::getName).collect(Collectors.toUnmodifiableSet());
   }
 
   public void activate() {
@@ -113,11 +101,6 @@ public class User {
 
   public void deactivate() {
     this.active = false;
-  }
-
-  public boolean isSuperAdmin() {
-    return this.roles.stream()
-        .anyMatch(role -> "SUPER_ADMIN".equals(role.getName()));
   }
 
   public void changePassword(String passwordHash) {
@@ -149,15 +132,15 @@ public class User {
     return active;
   }
 
+  public Set<Long> getRoleIds() {
+    return roleIds;
+  }
+
   public LocalDateTime getCreatedAt() {
     return createdAt;
   }
 
   public LocalDateTime getUpdatedAt() {
     return updatedAt;
-  }
-
-  public Set<Role> getRoles() {
-    return Collections.unmodifiableSet(roles);
   }
 }

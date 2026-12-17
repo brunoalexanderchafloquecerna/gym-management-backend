@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public interface ToggleUserStatusUseCase {
 
-  User activate(UUID userId, UUID authenticatedUserId);
+  User activate(UUID userId);
 
-  User deactivate(UUID userId, UUID authenticatedUserId);
+  User deactivate(UUID userId);
 }

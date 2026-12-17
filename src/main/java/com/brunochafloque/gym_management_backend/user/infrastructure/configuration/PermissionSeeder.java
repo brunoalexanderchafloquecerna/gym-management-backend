@@ -1,8 +1,7 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
-import com.brunochafloque.gym_management_backend.user.application.command.PermissionCommand;
-import com.brunochafloque.gym_management_backend.user.application.port.in.permission.CreatePermissionUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PermissionRepository;
+import com.brunochafloque.gym_management_backend.user.domain.model.Permission;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
@@ -13,8 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @RequiredArgsConstructor
 public class PermissionSeeder implements ApplicationRunner {
-
-  private final CreatePermissionUseCase createPermissionUseCase;
 
   private final PermissionRepository permissionRepository;
 
@@ -27,7 +24,7 @@ public class PermissionSeeder implements ApplicationRunner {
         String description = String.format("Acceso para %s los registros de %s.", action.getVerb(),
             resource.getLabel());
         if (!permissionRepository.existsByCode(code)) {
-          createPermissionUseCase.create(new PermissionCommand(code, description));
+          permissionRepository.save(Permission.create(code, description));
         }
       }
     }

@@ -6,5 +6,5 @@ import java.util.UUID;
 
 public interface UpdateInformationUserUseCase {
 
-  User update(UUID userId, UpdateUserInformationCommand command, UUID authenticatedUserId);
+  User updateInformation(UUID userId, UpdateUserInformationCommand command);
 }

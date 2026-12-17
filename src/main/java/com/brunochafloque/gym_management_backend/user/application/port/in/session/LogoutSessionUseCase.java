@@ -2,5 +2,5 @@ package com.brunochafloque.gym_management_backend.user.application.port.in.sessi
 
 public interface LogoutSessionUseCase {
 
-  void execute(String refreshToken);
+  void logout(String refreshToken);
 }

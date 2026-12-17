@@ -4,5 +4,5 @@ import com.brunochafloque.gym_management_backend.user.application.result.Authent
 
 public interface AuthenticateUserUseCase {
 
-  AuthenticationResult execute(String email, String password);
+  AuthenticationResult authenticate(String email, String password);
 }

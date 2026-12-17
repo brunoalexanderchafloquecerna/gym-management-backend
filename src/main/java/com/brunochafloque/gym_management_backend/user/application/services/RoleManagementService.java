@@ -9,25 +9,26 @@ import com.brunochafloque.gym_management_backend.user.application.exception.Role
 import com.brunochafloque.gym_management_backend.user.application.exception.RoleNotFoundException;
 import com.brunochafloque.gym_management_backend.user.application.port.in.role.CreateRoleUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.role.DeleteRoleUseCase;
-import com.brunochafloque.gym_management_backend.user.application.port.in.role.FindAllRolesByIdsUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.role.FindAllRolesUseCase;
-import com.brunochafloque.gym_management_backend.user.application.port.in.role.FindRoleByIdUseCase;
+import com.brunochafloque.gym_management_backend.user.application.port.in.role.FindRoleWithPermissionDetailsByIdUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.role.UpdateRoleUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PermissionRepository;
 import com.brunochafloque.gym_management_backend.user.application.port.out.RoleRepository;
 import com.brunochafloque.gym_management_backend.user.application.port.out.UserRepository;
+import com.brunochafloque.gym_management_backend.user.application.result.RoleDetailResult;
 import com.brunochafloque.gym_management_backend.user.domain.model.Permission;
 import com.brunochafloque.gym_management_backend.user.domain.model.Role;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class RoleManagementService implements CreateRoleUseCase, FindRoleByIdUseCase,
-    FindAllRolesByIdsUseCase, FindAllRolesUseCase, UpdateRoleUseCase, DeleteRoleUseCase {
+public class RoleManagementService implements CreateRoleUseCase, FindAllRolesUseCase,
+    FindRoleWithPermissionDetailsByIdUseCase, UpdateRoleUseCase, DeleteRoleUseCase {
 
   private final RoleRepository roleRepository;
 
@@ -46,32 +47,30 @@ public class RoleManagementService implements CreateRoleUseCase, FindRoleByIdUse
   @Transactional
   @PreAuthorize("hasAuthority('roles:create')")
   public Role create(RoleCommand command) {
-    String roleNameNormalized = command.name().trim().toUpperCase().replace(" ", "_");
+    String roleNameNormalized = command.name().trim().toUpperCase().replaceAll("\\s+", "_");
     if (roleRepository.existsByName(roleNameNormalized)) {
       throw new RoleConflictException("A role with that name already exists");
     }
     Set<Permission> permissions = this.obtainPermissionsByIds(command.permissionIds());
-    Role newRole = Role.create(roleNameNormalized, command.description(), permissions);
+    Set<Long> validPermissions = permissions.stream().map(Permission::getId)
+        .collect(Collectors.toSet());
+    Role newRole = Role.create(roleNameNormalized, command.description(), validPermissions);
     return roleRepository.save(newRole);
   }
 
   @Override
   @Transactional(readOnly = true)
-  public Role findById(Long roleId) {
-    return roleRepository.findById(roleId)
+  @PreAuthorize("hasAnyAuthority('roles:read', 'users:create', 'users:update')")
+  public RoleDetailResult findWithPermissionDetailsById(Long roleId) {
+    return roleRepository.findByIdWithPermissionDetails(roleId)
         .orElseThrow(() -> new RoleNotFoundException("There is no role with the provided ID."));
   }
 
   @Override
   @Transactional(readOnly = true)
+  @PreAuthorize("hasAnyAuthority('roles:read', 'users:create', 'users:update')")
   public PageResult<Role> findAll(PageQuery pageQuery) {
     return roleRepository.findAll(pageQuery);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public Set<Role> findAllByIds(Set<Long> ids) {
-    return roleRepository.findAllByIds(ids);
   }
 
   @Override
@@ -80,14 +79,17 @@ public class RoleManagementService implements CreateRoleUseCase, FindRoleByIdUse
   public Role update(Long id, RoleCommand command) {
     Role roleFound = roleRepository.findById(id)
         .orElseThrow(() -> new RoleNotFoundException("There is no role with the provided ID."));
-    String roleNameNormalized = command.name().trim().toUpperCase().replace(" ", "_");
+    roleFound.ensureNotSystemRole();
+    String roleNameNormalized = command.name().trim().toUpperCase().replaceAll("\\s+", "_");
     if (!Objects.equals(roleNameNormalized, roleFound.getName()) && roleRepository.existsByName(
         roleNameNormalized)) {
       throw new RoleConflictException("Another role with that name already exists.");
     }
     Set<Permission> permissions = this.obtainPermissionsByIds(command.permissionIds());
     roleFound.updateInformation(roleNameNormalized, command.description());
-    roleFound.syncPermissions(permissions);
+    Set<Long> validatedPermissionIds = permissions.stream().map(Permission::getId)
+        .collect(Collectors.toSet());
+    roleFound.syncPermissions(validatedPermissionIds);
     return roleRepository.save(roleFound);
   }
 
@@ -95,7 +97,8 @@ public class RoleManagementService implements CreateRoleUseCase, FindRoleByIdUse
   @Transactional
   @PreAuthorize("hasAuthority('roles:delete')")
   public void delete(Long roleId) {
-    Role roleFound = roleRepository.findById(roleId).orElseThrow(() -> new RoleNotFoundException("There is no role with the provided ID."));
+    Role roleFound = roleRepository.findById(roleId)
+        .orElseThrow(() -> new RoleNotFoundException("There is no role with the provided ID."));
     roleFound.ensureNotSystemRole();
     if (userRepository.existsByRoleId(roleId)) {
       throw new RoleInUseException("There are users assigned to this role");
@@ -109,7 +112,8 @@ public class RoleManagementService implements CreateRoleUseCase, FindRoleByIdUse
     }
     Set<Permission> permissions = permissionRepository.findAllByIdIn(ids);
     if (permissions.size() != ids.size()) {
-      throw new PermissionNotFoundException("One or more of the provided permission IDs do not exist.");
+      throw new PermissionNotFoundException(
+          "One or more of the provided permission IDs do not exist.");
     }
     return permissions;
   }

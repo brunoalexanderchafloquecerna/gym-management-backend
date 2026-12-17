@@ -1,17 +1,15 @@
 package com.brunochafloque.gym_management_backend.user.application.services;
 
-import com.brunochafloque.gym_management_backend.user.application.command.PermissionCommand;
-import com.brunochafloque.gym_management_backend.user.application.port.in.permission.CreatePermissionUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.permission.FindAllPermissionsUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PermissionRepository;
 import com.brunochafloque.gym_management_backend.user.domain.model.Permission;
-import java.util.Set;
+import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class PermissionManagementService implements CreatePermissionUseCase,
-    FindAllPermissionsUseCase {
+public class PermissionManagementService implements FindAllPermissionsUseCase {
 
   private final PermissionRepository permissionRepository;
 
@@ -20,14 +18,9 @@ public class PermissionManagementService implements CreatePermissionUseCase,
   }
 
   @Override
-  @Transactional
-  public Permission create(PermissionCommand command) {
-    return permissionRepository.save(Permission.create(command.code(), command.description()));
-  }
-
-  @Override
   @Transactional(readOnly = true)
-  public Set<Permission> findAll() {
+  @PreAuthorize("hasAnyAuthority('permissions:read', 'roles:read', 'roles:create', 'roles:update')")
+  public List<Permission> findAll() {
     return permissionRepository.findAll();
   }
 }

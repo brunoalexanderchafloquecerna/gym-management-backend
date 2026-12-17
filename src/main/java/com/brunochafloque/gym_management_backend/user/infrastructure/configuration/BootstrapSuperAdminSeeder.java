@@ -1,11 +1,13 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
-import com.brunochafloque.gym_management_backend.user.application.command.CreateUserCommand;
-import com.brunochafloque.gym_management_backend.user.application.command.RoleCommand;
-import com.brunochafloque.gym_management_backend.user.application.port.in.role.CreateRoleUseCase;
-import com.brunochafloque.gym_management_backend.user.application.port.in.user.CreateUserUseCase;
+import com.brunochafloque.gym_management_backend.shared.utils.EmailUtils;
+import com.brunochafloque.gym_management_backend.user.application.port.out.PasswordHasher;
+import com.brunochafloque.gym_management_backend.user.application.port.out.RoleRepository;
 import com.brunochafloque.gym_management_backend.user.application.port.out.UserRepository;
+import com.brunochafloque.gym_management_backend.user.domain.model.Role;
+import com.brunochafloque.gym_management_backend.user.domain.model.User;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -21,9 +23,9 @@ public class BootstrapSuperAdminSeeder implements ApplicationRunner {
 
   private final UserRepository userRepository;
 
-  private final CreateRoleUseCase createRoleUseCase;
+  private final RoleRepository roleRepository;
 
-  private final CreateUserUseCase createUserUseCase;
+  private final PasswordHasher passwordHasher;
 
   private final String bootstrapName;
 
@@ -33,15 +35,15 @@ public class BootstrapSuperAdminSeeder implements ApplicationRunner {
 
   private final String bootstrapPassword;
 
-  public BootstrapSuperAdminSeeder(UserRepository userRepository,
-      CreateRoleUseCase createRoleUseCase, CreateUserUseCase createUserUseCase,
+  public BootstrapSuperAdminSeeder(UserRepository userRepository, RoleRepository roleRepository,
+      PasswordHasher passwordHasher,
       @Value("${identity.bootstrap-admin.name:}") String bootstrapName,
       @Value("${identity.bootstrap-admin.username:}") String bootstrapUsername,
       @Value("${identity.bootstrap-admin.email:}") String bootstrapEmail,
       @Value("${identity.bootstrap-admin.password:}") String bootstrapPassword) {
     this.userRepository = userRepository;
-    this.createRoleUseCase = createRoleUseCase;
-    this.createUserUseCase = createUserUseCase;
+    this.roleRepository = roleRepository;
+    this.passwordHasher = passwordHasher;
     this.bootstrapName = bootstrapName;
     this.bootstrapUsername = bootstrapUsername;
     this.bootstrapEmail = bootstrapEmail;
@@ -51,23 +53,24 @@ public class BootstrapSuperAdminSeeder implements ApplicationRunner {
   @Override
   @Transactional
   public void run(@NonNull ApplicationArguments args) {
-    if (userRepository.existsByEmail(bootstrapEmail)) {
+    Role superAdminRole = roleRepository.findByName("SUPER_ADMIN").orElseGet(() -> {
+      Role role = Role.create("SUPER_ADMIN", "Administrador del sistema con acceso general",
+          Collections.emptySet());
+      return roleRepository.save(role);
+    });
+    String normalizedBootstrapEmail = EmailUtils.normalizeEmail(bootstrapEmail);
+    if (userRepository.existsByEmail(normalizedBootstrapEmail)) {
       return;
     }
-    if (bootstrapName.isBlank() || bootstrapUsername.isBlank() || bootstrapEmail.isBlank()
+    if (bootstrapName.isBlank() || bootstrapUsername.isBlank() || normalizedBootstrapEmail.isBlank()
         || bootstrapPassword.isBlank()) {
-      log.warn("Initial user must be configured. Configure IDENTITY_BOOTSTRAP_ADMIN_NAME, "
-               + "IDENTITY_BOOTSTRAP_ADMIN_USERNAME, IDENTITY_BOOTSTRAP_ADMIN_EMAIL, and "
-               + "IDENTITY_BOOTSTRAP_ADMIN_PASSWORD to create the initial administrator.");
+      log.warn("Initial admin user are missing. Skipping bootstrap admin creation.");
       return;
     }
-    Long superAdminRoleId = createRoleUseCase.create(
-        new RoleCommand("SUPER_ADMIN", "Administrador del sistema con acceso general",
-            Collections.emptySet())).getId();
-    createUserUseCase.create(
-        new CreateUserCommand(bootstrapName, bootstrapUsername, bootstrapEmail, bootstrapPassword,
-            Set.of(superAdminRoleId)));
+    User user = User.create(bootstrapName, bootstrapUsername, normalizedBootstrapEmail,
+        passwordHasher.hash(bootstrapPassword), Set.of(superAdminRole.getId()));
+    userRepository.save(user);
     log.info("Created an initial administrator account for {} with email {}", bootstrapName,
-        bootstrapEmail);
+        normalizedBootstrapEmail);
   }
 }

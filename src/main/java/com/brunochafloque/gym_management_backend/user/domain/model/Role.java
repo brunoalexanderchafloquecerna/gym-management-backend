@@ -1,37 +1,36 @@
 package com.brunochafloque.gym_management_backend.user.domain.model;
 
 import com.brunochafloque.gym_management_backend.user.domain.exception.RoleArgumentException;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 
 public class Role {
 
   private final Long id;
+  private final Set<Long> permissionsIds;
   private String name;
   private String description;
-  private final Set<Permission> permissions;
 
-  private Role(Long id, String name, String description, Set<Permission> permissions) {
+  private Role(Long id, String name, String description, Set<Long> permissionsIds) {
     this.id = id;
     this.name = name;
     this.description = description;
-    this.permissions = permissions;
+    this.permissionsIds = permissionsIds != null ? new HashSet<>(permissionsIds) : new HashSet<>();
   }
 
-  public static Role create(String name, String description, Set<Permission> permissions) {
+  public static Role create(String name, String description, Set<Long> permissionsIds) {
     if (name == null || name.isBlank()) {
       throw new RoleArgumentException("The name must not be null or blank");
     }
-    return new Role(null, normalizeName(name), description, permissions);
+    return new Role(null, normalizeName(name), description, permissionsIds);
   }
 
-  public static Role restore(Long id, String name, String description,
-      Set<Permission> permissions) {
-    return new Role(id, name, description, permissions);
+  public static Role restore(Long id, String name, String description, Set<Long> permissionsIds) {
+    return new Role(id, name, description, permissionsIds);
   }
 
   private static String normalizeName(String rawName) {
-    return rawName.trim().toUpperCase().replace(" ", "_");
+    return rawName.trim().toUpperCase().replaceAll("\\s+", "_");
   }
 
   public void updateInformation(String name, String description) {
@@ -42,18 +41,18 @@ public class Role {
     this.description = description;
   }
 
-  public void syncPermissions(Set<Permission> permissions) {
+  public void syncPermissions(Set<Long> permissionsIds) {
     ensureNotSystemRole();
-    this.permissions.clear();
-    if (permissions != null) {
-      this.permissions.addAll(permissions);
+    this.permissionsIds.clear();
+    if (permissionsIds != null) {
+      this.permissionsIds.addAll(permissionsIds);
     }
   }
 
   public void ensureNotSystemRole() {
     if ("SUPER_ADMIN".equals(this.name)) {
       throw new RoleArgumentException(
-          "The SUPER_ADMIN is a system role; it's not possible modify its permissions or delete it.");
+          "The SUPER_ADMIN is a system role; it's not possible modify or delete it.");
     }
   }
 
@@ -69,7 +68,7 @@ public class Role {
     return description;
   }
 
-  public Set<Permission> getPermissions() {
-    return Collections.unmodifiableSet(this.permissions);
+  public Set<Long> getPermissionsIds() {
+    return permissionsIds;
   }
 }
