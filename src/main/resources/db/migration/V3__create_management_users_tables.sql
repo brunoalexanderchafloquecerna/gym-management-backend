@@ -5,6 +5,7 @@ CREATE TABLE users (
     email           VARCHAR(100) NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,
     active          BOOLEAN NOT NULL DEFAULT TRUE,
+    recorded_by     UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

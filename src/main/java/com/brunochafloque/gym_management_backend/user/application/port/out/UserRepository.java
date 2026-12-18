@@ -26,5 +26,5 @@ public interface UserRepository {
 
   boolean existsByRoleId(Long roleId);
 
-  int countActiveUsersByRoleName(String roleName);
+  long countActiveUsersByRoleName(String roleName);
 }

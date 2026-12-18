@@ -2,6 +2,7 @@ package com.brunochafloque.gym_management_backend.user.domain.model;
 
 import com.brunochafloque.gym_management_backend.user.domain.exception.UserArgumentException;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -18,11 +19,13 @@ public class User {
   private String passwordHash;
   private boolean active;
   private final Set<Long> roleIds;
+  private final UUID recordedBy;
   private final LocalDateTime createdAt;
   private final LocalDateTime updatedAt;
 
   private User(UUID id, String name, String username, String email, String passwordHash,
-      boolean active, Set<Long> roleIds, LocalDateTime createdAt, LocalDateTime updatedAt) {
+      boolean active, Set<Long> roleIds, UUID recordedBy, LocalDateTime createdAt,
+      LocalDateTime updatedAt) {
     this.id = id;
     this.name = name;
     this.username = username;
@@ -30,6 +33,7 @@ public class User {
     this.passwordHash = passwordHash;
     this.active = active;
     this.roleIds = roleIds != null ? new HashSet<>(roleIds) : new HashSet<>();
+    this.recordedBy = recordedBy;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
   }
@@ -39,13 +43,15 @@ public class User {
     validateInformation(name, username, email);
     validatePasswordHash(passwordHash);
     String validEmail = validateEmail(email);
-    return new User(null, name, username, validEmail, passwordHash, true, roleIds, null, null);
+    return new User(null, name, username, validEmail, passwordHash, true, roleIds, null, null,
+        null);
   }
 
   public static User restore(UUID id, String name, String username, String email,
-      String passwordHash, boolean active, Set<Long> roleIds, LocalDateTime createdAt,
-      LocalDateTime updatedAt) {
-    return new User(id, name, username, email, passwordHash, active, roleIds, createdAt, updatedAt);
+      String passwordHash, boolean active, Set<Long> roleIds, UUID recordedBy,
+      LocalDateTime createdAt, LocalDateTime updatedAt) {
+    return new User(id, name, username, email, passwordHash, active, roleIds, recordedBy, createdAt,
+        updatedAt);
   }
 
   private static String validateEmail(String email) {
@@ -133,7 +139,11 @@ public class User {
   }
 
   public Set<Long> getRoleIds() {
-    return roleIds;
+    return Collections.unmodifiableSet(this.roleIds);
+  }
+
+  public UUID getRecordedBy() {
+    return recordedBy;
   }
 
   public LocalDateTime getCreatedAt() {

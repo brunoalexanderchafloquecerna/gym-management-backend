@@ -14,7 +14,7 @@ import com.brunochafloque.gym_management_backend.user.application.port.in.user.C
 import com.brunochafloque.gym_management_backend.user.application.port.in.user.FindAllUsersUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.user.FindUserWithRoleDetailsByIdUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.user.ToggleUserStatusUseCase;
-import com.brunochafloque.gym_management_backend.user.application.port.in.user.UpdateInformationUserUseCase;
+import com.brunochafloque.gym_management_backend.user.application.port.in.user.UpdateUserInformationUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.user.UpdateUserPasswordUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.in.user.UpdateUserRolesUseCase;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PasswordHasher;
@@ -28,7 +28,6 @@ import com.brunochafloque.gym_management_backend.user.domain.model.Role;
 import com.brunochafloque.gym_management_backend.user.domain.model.Session;
 import com.brunochafloque.gym_management_backend.user.domain.model.User;
 import java.util.Collections;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserManagementService implements CreateUserUseCase, FindUserWithRoleDetailsByIdUseCase,
-    FindAllUsersUseCase, UpdateInformationUserUseCase, UpdateUserPasswordUseCase,
+    FindAllUsersUseCase, UpdateUserInformationUseCase, UpdateUserPasswordUseCase,
     ToggleUserStatusUseCase, UpdateUserRolesUseCase {
 
   private final UserRepository userRepository;

@@ -22,6 +22,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -70,12 +71,12 @@ public class MemberController {
     return ResponseEntity.ok(memberResponseMapper.toResponse(findMemberByIdUseCase.execute(id)));
   }
 
-  @Operation(summary = "List members", description = "Returns members in a page.")
+  @Operation(summary = "Paginated list of members", description = "Returns members in a page.")
   @ApiResponse(responseCode = "200", description = "Page of members returned.")
   @GetMapping
   public ResponseEntity<PagedResponse<MemberResponse>> findAllMembers(
       @RequestParam(required = false) String search,
-      @ParameterObject @PageableDefault(sort = "lastName") Pageable pageable) {
+      @ParameterObject @PageableDefault(sort = "lastName", direction = Direction.ASC) Pageable pageable) {
     PageResult<MemberResponse> page = findAllMembersUseCase.execute(search,
         SpringPaginationMapper.toPageQuery(pageable)).map(memberResponseMapper::toResponse);
     return ResponseEntity.ok(PagedResponse.from(page));

@@ -13,7 +13,7 @@ public interface RoleRepository {
 
   Optional<Role> findById(Long id);
 
-  Optional<Role> findByName(String superAdmin);
+  Optional<Role> findByName(String roleName);
 
   Optional<RoleDetailResult> findByIdWithPermissionDetails(Long id);
 

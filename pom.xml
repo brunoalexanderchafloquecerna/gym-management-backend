@@ -198,7 +198,7 @@
                 </path>
 							</annotationProcessorPaths>
               <compilerArgs>
-                <arg>-Amapstruct.defaultComponentModel=jakarta-cdi</arg>
+                <arg>-Amapstruct.defaultComponentModel=spring</arg>
               </compilerArgs>
 						</configuration>
 					</execution>

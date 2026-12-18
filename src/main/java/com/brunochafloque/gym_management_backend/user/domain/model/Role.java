@@ -1,15 +1,16 @@
 package com.brunochafloque.gym_management_backend.user.domain.model;
 
 import com.brunochafloque.gym_management_backend.user.domain.exception.RoleArgumentException;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
 public class Role {
 
   private final Long id;
-  private final Set<Long> permissionsIds;
   private String name;
   private String description;
+  private final Set<Long> permissionsIds;
 
   private Role(Long id, String name, String description, Set<Long> permissionsIds) {
     this.id = id;
@@ -69,6 +70,6 @@ public class Role {
   }
 
   public Set<Long> getPermissionsIds() {
-    return permissionsIds;
+    return Collections.unmodifiableSet(this.permissionsIds);
   }
 }

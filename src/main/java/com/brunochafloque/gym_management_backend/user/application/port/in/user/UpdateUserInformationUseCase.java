@@ -4,7 +4,7 @@ import com.brunochafloque.gym_management_backend.user.application.command.Update
 import com.brunochafloque.gym_management_backend.user.domain.model.User;
 import java.util.UUID;
 
-public interface UpdateInformationUserUseCase {
+public interface UpdateUserInformationUseCase {
 
   User updateInformation(UUID userId, UpdateUserInformationCommand command);
 }
