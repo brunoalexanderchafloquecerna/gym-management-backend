@@ -2,6 +2,7 @@ package com.brunochafloque.gym_management_backend.shared.infrastructure.adapter.
 
 import com.brunochafloque.gym_management_backend.shared.application.exception.UnauthorizedException;
 import com.brunochafloque.gym_management_backend.shared.application.port.out.CurrentUserProvider;
+import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -33,7 +34,7 @@ public class SpringCurrentUserProvider implements CurrentUserProvider {
 
   @Override
   public boolean isSuperAdmin() {
-    return hasRole("SUPER_ADMIN");
+    return hasRole(GeneralConstants.SYSTEM_ROLE_NAME);
   }
 
   @Override

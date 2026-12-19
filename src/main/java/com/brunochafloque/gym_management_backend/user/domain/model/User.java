@@ -1,5 +1,6 @@
 package com.brunochafloque.gym_management_backend.user.domain.model;
 
+import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
 import com.brunochafloque.gym_management_backend.user.domain.exception.UserArgumentException;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -55,7 +56,7 @@ public class User {
   }
 
   private static String validateEmail(String email) {
-    if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+    if (!email.matches(GeneralConstants.EMAIL_REGEX)) {
       throw new UserArgumentException("The email must be valid.");
     }
     return email.trim().toLowerCase(Locale.ROOT);

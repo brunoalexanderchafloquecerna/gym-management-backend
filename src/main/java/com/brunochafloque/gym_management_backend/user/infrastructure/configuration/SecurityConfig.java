@@ -1,5 +1,6 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
+import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -8,8 +9,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
-import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
-import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -37,7 +36,8 @@ public class SecurityConfig {
       @Qualifier("corsConfigurationSource") CorsConfigurationSource corsConfigurationSource) {
     http.csrf(AbstractHttpConfigurer::disable)
         .cors(cors -> cors.configurationSource(corsConfigurationSource))
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(errorHandler)
             .accessDeniedHandler(errorHandler))
         .authorizeHttpRequests(auth -> auth
@@ -90,11 +90,12 @@ public class SecurityConfig {
   @Bean
   public RoleHierarchy roleHierarchy() {
     StringBuilder hierarchy = new StringBuilder();
-    // Por cada combinación de Recurso y Acción, declaramos que SUPER_ADMIN lo incluye
+    // Por cada combinación de Recurso y Acción, declaramos que el rol del sistema lo incluye
     for (PermissionResource resource : PermissionResource.values()) {
       for (PermissionAction action : PermissionAction.values()) {
         String permissionCode = resource.getCode() + ":" + action.getCode();
-        hierarchy.append("ROLE_SUPER_ADMIN > ").append(permissionCode).append("\n");
+        hierarchy.append("ROLE_%s > ".formatted(GeneralConstants.SYSTEM_ROLE_NAME))
+            .append(permissionCode).append("\n");
       }
     }
     return RoleHierarchyImpl.fromHierarchy(hierarchy.toString());

@@ -6,6 +6,7 @@ CREATE TABLE plans (
     price           NUMERIC(10,2) NOT NULL CHECK (price >= 0),
     currency        VARCHAR(3) NOT NULL CHECK (currency ~ '^[A-Z]{3}$') DEFAULT 'PEN',
     active          BOOLEAN NOT NULL DEFAULT true,
+    expires_at      TIMESTAMPTZ,
     recorded_by     UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP

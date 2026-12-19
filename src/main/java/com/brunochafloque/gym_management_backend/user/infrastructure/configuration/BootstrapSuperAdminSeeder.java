@@ -1,13 +1,13 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
 import com.brunochafloque.gym_management_backend.shared.utils.EmailUtils;
+import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PasswordHasher;
 import com.brunochafloque.gym_management_backend.user.application.port.out.RoleRepository;
 import com.brunochafloque.gym_management_backend.user.application.port.out.UserRepository;
 import com.brunochafloque.gym_management_backend.user.domain.model.Role;
 import com.brunochafloque.gym_management_backend.user.domain.model.User;
 import java.util.Collections;
-import java.util.Locale;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -53,11 +53,12 @@ public class BootstrapSuperAdminSeeder implements ApplicationRunner {
   @Override
   @Transactional
   public void run(@NonNull ApplicationArguments args) {
-    Role superAdminRole = roleRepository.findByName("SUPER_ADMIN").orElseGet(() -> {
-      Role role = Role.create("SUPER_ADMIN", "Administrador del sistema con acceso general",
-          Collections.emptySet());
-      return roleRepository.save(role);
-    });
+    Role superAdminRole = roleRepository.findByName(GeneralConstants.SYSTEM_ROLE_NAME)
+        .orElseGet(() -> {
+          Role role = Role.create(GeneralConstants.SYSTEM_ROLE_NAME,
+              "Administrador del sistema con acceso general", Collections.emptySet());
+          return roleRepository.save(role);
+        });
     String normalizedBootstrapEmail = EmailUtils.normalizeEmail(bootstrapEmail);
     if (userRepository.existsByEmail(normalizedBootstrapEmail)) {
       return;
