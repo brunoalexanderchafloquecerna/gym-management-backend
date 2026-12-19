@@ -1,14 +1,10 @@
-package com.brunochafloque.gym_management_backend.shared.utils;
+package com.brunochafloque.gym_management_backend.user.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class GeneralConstants {
-
-  public static final String API_VERSION_PREFIX = "/api/v1";
-
-  public static final String DATE_FORMAT = "dd-MM-yyyy";
+public class UsersConstants {
 
   public static final String EMAIL_REGEX = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
 

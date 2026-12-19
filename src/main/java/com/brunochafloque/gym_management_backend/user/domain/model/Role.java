@@ -1,6 +1,6 @@
 package com.brunochafloque.gym_management_backend.user.domain.model;
 
-import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
+import com.brunochafloque.gym_management_backend.user.utils.UsersConstants;
 import com.brunochafloque.gym_management_backend.user.domain.exception.RoleArgumentException;
 import java.util.Collections;
 import java.util.HashSet;
@@ -52,10 +52,10 @@ public class Role {
   }
 
   public void ensureNotSystemRole() {
-    if (GeneralConstants.SYSTEM_ROLE_NAME.equals(this.name)) {
+    if (UsersConstants.SYSTEM_ROLE_NAME.equals(this.name)) {
       throw new RoleArgumentException(
           "The %s is a system role; it's not possible modify or delete it.".formatted(
-              GeneralConstants.SYSTEM_ROLE_NAME));
+              UsersConstants.SYSTEM_ROLE_NAME));
     }
   }
 

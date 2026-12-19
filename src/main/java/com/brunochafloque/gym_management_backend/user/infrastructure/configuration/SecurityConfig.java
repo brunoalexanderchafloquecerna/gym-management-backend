@@ -1,6 +1,6 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
-import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
+import com.brunochafloque.gym_management_backend.user.utils.UsersConstants;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -94,7 +94,7 @@ public class SecurityConfig {
     for (PermissionResource resource : PermissionResource.values()) {
       for (PermissionAction action : PermissionAction.values()) {
         String permissionCode = resource.getCode() + ":" + action.getCode();
-        hierarchy.append("ROLE_%s > ".formatted(GeneralConstants.SYSTEM_ROLE_NAME))
+        hierarchy.append("ROLE_%s > ".formatted(UsersConstants.SYSTEM_ROLE_NAME))
             .append(permissionCode).append("\n");
       }
     }

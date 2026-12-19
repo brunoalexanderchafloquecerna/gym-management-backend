@@ -1,6 +1,6 @@
 package com.brunochafloque.gym_management_backend.user.application.services;
 
-import com.brunochafloque.gym_management_backend.shared.utils.EmailUtils;
+import com.brunochafloque.gym_management_backend.user.utils.EmailUtils;
 import com.brunochafloque.gym_management_backend.user.application.exception.InvalidCredentialsException;
 import com.brunochafloque.gym_management_backend.user.application.exception.InvalidSessionException;
 import com.brunochafloque.gym_management_backend.user.application.port.in.session.AuthenticateUserUseCase;

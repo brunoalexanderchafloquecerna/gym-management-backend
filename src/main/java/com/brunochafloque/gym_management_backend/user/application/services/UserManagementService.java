@@ -3,8 +3,8 @@ package com.brunochafloque.gym_management_backend.user.application.services;
 import com.brunochafloque.gym_management_backend.shared.application.pagination.PageQuery;
 import com.brunochafloque.gym_management_backend.shared.application.pagination.PageResult;
 import com.brunochafloque.gym_management_backend.shared.application.port.out.CurrentUserProvider;
-import com.brunochafloque.gym_management_backend.shared.utils.EmailUtils;
-import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
+import com.brunochafloque.gym_management_backend.user.utils.EmailUtils;
+import com.brunochafloque.gym_management_backend.user.utils.UsersConstants;
 import com.brunochafloque.gym_management_backend.user.application.command.CreateUserCommand;
 import com.brunochafloque.gym_management_backend.user.application.command.UpdateUserInformationCommand;
 import com.brunochafloque.gym_management_backend.user.application.exception.RoleNotFoundException;
@@ -173,7 +173,7 @@ public class UserManagementService implements CreateUserUseCase, FindUserWithRol
         throw new UserConflictException(
             "You do not have the privileges to modify or delete a system role.");
       }
-      if (userRepository.countActiveUsersByRoleName(GeneralConstants.SYSTEM_ROLE_NAME) <= 1) {
+      if (userRepository.countActiveUsersByRoleName(UsersConstants.SYSTEM_ROLE_NAME) <= 1) {
         throw new UserConflictException("You cannot delete the only super admin in the system.");
       }
     }
@@ -196,7 +196,7 @@ public class UserManagementService implements CreateUserUseCase, FindUserWithRol
     Set<Role> roles = this.obtainRolesByIds(roleIds);
     boolean newRolesIncludeSuperAdmin = this.verifyIsSuperAdmin(roles);
     if (userFoundIsSuperAdmin
-        && userRepository.countActiveUsersByRoleName(GeneralConstants.SYSTEM_ROLE_NAME) <= 1
+        && userRepository.countActiveUsersByRoleName(UsersConstants.SYSTEM_ROLE_NAME) <= 1
         && !newRolesIncludeSuperAdmin) {
       throw new UserConflictException(
           "You cannot remove the super admin role from the last user with that permission.");
@@ -232,7 +232,7 @@ public class UserManagementService implements CreateUserUseCase, FindUserWithRol
 
   private boolean verifyIsSuperAdmin(Set<Role> roles) {
     return !roles.isEmpty() && roles.stream()
-        .anyMatch(role -> GeneralConstants.SYSTEM_ROLE_NAME.equals(role.getName()));
+        .anyMatch(role -> UsersConstants.SYSTEM_ROLE_NAME.equals(role.getName()));
   }
 
   private void revokeSessions(UUID userId) {

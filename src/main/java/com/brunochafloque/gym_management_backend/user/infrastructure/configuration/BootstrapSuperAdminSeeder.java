@@ -1,7 +1,7 @@
 package com.brunochafloque.gym_management_backend.user.infrastructure.configuration;
 
-import com.brunochafloque.gym_management_backend.shared.utils.EmailUtils;
-import com.brunochafloque.gym_management_backend.shared.utils.GeneralConstants;
+import com.brunochafloque.gym_management_backend.user.utils.EmailUtils;
+import com.brunochafloque.gym_management_backend.user.utils.UsersConstants;
 import com.brunochafloque.gym_management_backend.user.application.port.out.PasswordHasher;
 import com.brunochafloque.gym_management_backend.user.application.port.out.RoleRepository;
 import com.brunochafloque.gym_management_backend.user.application.port.out.UserRepository;
@@ -53,9 +53,9 @@ public class BootstrapSuperAdminSeeder implements ApplicationRunner {
   @Override
   @Transactional
   public void run(@NonNull ApplicationArguments args) {
-    Role superAdminRole = roleRepository.findByName(GeneralConstants.SYSTEM_ROLE_NAME)
+    Role superAdminRole = roleRepository.findByName(UsersConstants.SYSTEM_ROLE_NAME)
         .orElseGet(() -> {
-          Role role = Role.create(GeneralConstants.SYSTEM_ROLE_NAME,
+          Role role = Role.create(UsersConstants.SYSTEM_ROLE_NAME,
               "Administrador del sistema con acceso general", Collections.emptySet());
           return roleRepository.save(role);
         });

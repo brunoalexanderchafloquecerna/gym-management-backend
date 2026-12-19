@@ -1,4 +1,4 @@
-package com.brunochafloque.gym_management_backend.shared.utils;
+package com.brunochafloque.gym_management_backend.user.utils;
 
 import java.util.Locale;
 import lombok.AccessLevel;
